@@ -276,7 +276,13 @@ class DCLogic {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { phase: 'closed', attend: 'yes', sent: false, wishSent: false };
+    // The canvas opens on the content so it can be edited; the guest site passes startOpen: false (owner, 2026-12-05).
+    this.state = { phase: (props.startOpen ?? true) ? 'open' : 'closed', attend: 'yes', sent: false, wishSent: false };
+  }
+  componentDidMount() {
+    if (this.state.phase !== 'open') return;
+    this._rv = true; // already open: show every piece at once, no scroll reveal
+    document.querySelectorAll('.rv,.rv-pop,.rv-float,.rv-tile').forEach(el => el.classList.add('in'));
   }
   componentDidUpdate() {
     if (this.state.phase !== 'open' || this._rv) return;
@@ -318,7 +324,7 @@ class Component extends DCLogic {
 // Guest name from ?to=…, written in title case: "TRẦN VĂN A" → "Trần Văn A".
 const GUEST = (new URLSearchParams(location.search).get('to') || '').normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, 60)
   .toLocaleLowerCase('vi').replace(/(^| )(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('vi'));
-const app = new Component({});
+const app = new Component({ startOpen: false }); // guests always start at the envelope
 let vals = {}, filled = false;
 function render() {
   vals = Object.assign(app.renderVals(), { guest: GUEST || 'Quý khách' });
