@@ -325,9 +325,8 @@ class Component extends DCLogic {
   }
 }
 
-// Guest name from ?to=…, written in title case: "TRẦN VĂN A" → "Trần Văn A".
-const GUEST = (new URLSearchParams(location.search).get('to') || '').normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, 60)
-  .toLocaleLowerCase('vi').replace(/(^| )(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('vi'));
+// Guest name from ?to=…, exactly as typed in the Sheet (owner, 2026-12-07): only extra spaces are removed.
+const GUEST = (new URLSearchParams(location.search).get('to') || '').normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, 60);
 // ?nha=gai → the bride's side version; anything else → the groom's side (owner, 2026-12-07).
 const NHA_GAI = new URLSearchParams(location.search).get('nha') === 'gai';
 const app = new Component({ startOpen: false, nhaGai: NHA_GAI }); // guests always start at the envelope
