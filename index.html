@@ -280,6 +280,14 @@ class Component extends DCLogic {
       els.forEach(el => io.observe(el));
     }, 2000); // wait for the title to slide up before the rest appears
   }
+  post(type, nameSel, value) {
+    const el = document.querySelector('[data-f="' + nameSel + '"]');
+    const name = el ? el.value.trim() : '';
+    if (!name) { if (el) el.focus(); return false; }
+    // no-cors: Apps Script answers with a redirect the page cannot read; the row is still written
+    fetch('https://script.google.com/macros/s/AKfycbyyqGlVPnV55-CV8An7ClMY2sTuEO5RdngTxYb6hTBnqnfOgUPNKzy3Wf41ZiTjDM4e/exec', { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type, name, value, nha: this.props.nhaGai ? 'gai' : 'trai' }) }).catch(() => {});
+    return true;
+  }
   renderVals() {
     // Nhà trai: lễ thành hôn 10:30 Sun 20.12; nhà gái: tiệc cưới 16:30 Sat 19.12 (both UTC+7).
     const ms = Math.max(0, (this.props.nhaGai ? Date.UTC(2026, 11, 19, 9, 30) : Date.UTC(2026, 11, 20, 3, 30)) - Date.now());
@@ -297,10 +305,10 @@ class Component extends DCLogic {
       noOn: this.state.attend === 'no',
       pickYes: () => this.setState({ attend: 'yes' }),
       pickNo: () => this.setState({ attend: 'no' }),
-      send: () => this.setState({ sent: true }),
+      send: () => { if (this.post('rsvp', 'rsvp-name', this.state.attend === 'yes' ? 'Sẽ đến' : 'Không đến')) this.setState({ sent: true }); },
       sent: this.state.sent,
       notSent: !this.state.sent,
-      sendWish: () => this.setState({ wishSent: true }),
+      sendWish: () => { const t = document.querySelector('[data-f="wish-text"]'); if (this.post('wish', 'wish-name', t ? t.value.trim() : '')) this.setState({ wishSent: true }); },
       wishSent: this.state.wishSent,
       wishOpen: !this.state.wishSent
     };
